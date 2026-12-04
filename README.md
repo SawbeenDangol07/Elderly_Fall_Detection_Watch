@@ -48,13 +48,13 @@ The ESP32 onboard BOOT button (GPIO 0) also cancels an active fall countdown. Co
 4. Set `WIFI_SSID`, `WIFI_PASSWORD`, and `FIREBASE_DB_URL` in `Watch_Source_Code/Watch_Source_Code.cpp` for your own network and Firebase project. Configure Firebase authentication and database rules securely; do not use publicly writable rules or commit private credentials.
 5. Open the sketch in Arduino IDE, select the matching ESP32 board and port, then compile and upload.
 
-**Build files not included:** `model.h` and `BuzzerMelody.h` are referenced by the firmware but are not present in this repository snapshot. The sketch will not compile until these project-specific headers are supplied. The training script exports a model byte header named `fall_model_data.h`; adjust its output symbols or adapt the generated header to match the names listed above before using it with this firmware.
+**Build files not included:** `model.h` and `BuzzerMelody.h` are referenced by the firmware but are not present in this repository snapshot. The sketch will not compile until these project-specific headers are supplied. The training script exports a model byte header named `fall_model_data.h`; the firmware expects `fall_detection_model_data` and quantization constants in `model.h`. There is also an input shape mismatch: the training script uses 512 samples with 1 channel, while the firmware expects 512 samples with 8 motion features. Retrain or adapt the model and its quantization values for the firmware's 8-feature input before deploying it; changing symbol names alone is not sufficient.
 
 ## TinyML training
 
 `Machine_Learning/Code/Watch_Model_Train_Code.py` is intended to run in Google Colab. It mounts Google Drive and reads the binary training, validation, and test arrays (`x_train_3`, `x_val_3`, `x_test_3`, `y_train_3`, `y_val_3`, `y_test_3`) and `weights_3.txt` from the configured `Three Classes/` directory. Update `base_path` and `out_dir` to match your Drive folders before running it.
 
-The script trains and evaluates a 1D CNN, converts it to int8 TensorFlow Lite, and writes a Keras model, `.tflite` model, and C header to Google Drive. Dataset files are not included in this repository. Review the labels and class-weight mapping in the script against your dataset before training; the current network and metrics use a binary fall/non-fall output.
+The script trains and evaluates a 1D CNN, converts it to int8 TensorFlow Lite, and writes a Keras model, `.tflite` model, and C header to Google Drive. Dataset files are not included in this repository. Review the labels and class-weight mapping in the script against your dataset before training; the current network and metrics use a binary fall/non-fall output. Its current 512x1 input is not compatible with the firmware's 512x8 input.
 
 ## Telemetry
 
