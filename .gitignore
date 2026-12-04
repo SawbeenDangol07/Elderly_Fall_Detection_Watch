@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local secrets and configuration
+.env
+.env.*
+!.env.example
+
+# Generated model and training artifacts
+*.keras
+*.tflite
+*.h5
+*.weights
+*.bin
